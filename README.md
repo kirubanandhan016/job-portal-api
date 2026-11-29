@@ -109,7 +109,7 @@ You may supply `DATABASE_URL` instead of the individual `DB_HOST`, `DB_PORT`, `D
 
 ## Run with Docker Compose
 
-Docker Compose starts PostgreSQL and the FastAPI application. The application currently creates database tables from SQLAlchemy metadata during startup; this project does not yet include Alembic migrations. For local development, configure `DATABASE_URL` and `SECRET_KEY`, then start the application.
+Docker Compose starts PostgreSQL and the FastAPI application. The API container applies versioned Alembic migrations before starting Uvicorn. Configure `DATABASE_URL` and `SECRET_KEY`, then start the application.
 
 PowerShell:
 
@@ -131,13 +131,13 @@ Open `http://localhost:8000/docs` for Swagger UI or `http://localhost:8000/` for
 
 ## Database schema management
 
-This repository currently uses SQLAlchemy metadata to create its tables during application startup. **Alembic migrations are not implemented yet.** For a production system, add and review versioned migrations before evolving the database schema; do not rely on automatic table creation as a production migration strategy.
+This repository uses versioned Alembic migrations. Apply the current schema with `alembic upgrade head`; inspect the deployed revision with `alembic current`. After changing SQLAlchemy models, generate a candidate migration with `alembic revision --autogenerate -m "describe change"` and review its operations before committing. Do not rely on `Base.metadata.create_all()` for production schema evolution.
 
 ## PostgreSQL setup
 
 Create a PostgreSQL database and a dedicated application user. Grant that user only the permissions required by the application. Configure the same connection values in `.env`.
 
-The application creates the current SQLAlchemy metadata during startup. This repository does not currently include Alembic migrations; use a controlled schema migration process before evolving a production database.
+The Docker container runs `alembic upgrade head` before Uvicorn. Local development can run the same migration command manually after configuring the database URL.
 
 ## Run the application
 
@@ -239,11 +239,11 @@ The test suite uses an isolated SQLite database and covers:
 
 The tests exercise the route-handler functions with SQLAlchemy sessions; they are not full HTTP-client end-to-end tests.
 
-GitHub Actions runs the test suite on pushes and pull requests, then verifies PostgreSQL 16 connectivity and creates the users, jobs, and applications tables. The PostgreSQL step is a schema/connectivity smoke check, not a full application workflow test against PostgreSQL. Schema creation currently uses SQLAlchemy `Base.metadata.create_all`; Alembic migrations are not yet implemented.
+GitHub Actions runs the security and workflow tests on pushes and pull requests, applies the initial Alembic migration to PostgreSQL 16, verifies the recorded revision and required tables, and builds the Docker image. Route-level tests use isolated SQLite sessions; the PostgreSQL CI step currently verifies migration application and schema state rather than running the complete application workflow suite against PostgreSQL.
 
 ## Project status and limitations
 
-This is a learning and portfolio project, not a production recruitment service. The employer approval process is currently a trusted, out-of-band database-administrator operation. An application-managed approval queue, audit trail, rate limiting, token revocation, PostgreSQL integration testing, schema migrations, and deployment hardening remain future work.
+This is a learning and portfolio project, not a production recruitment service. The employer approval process is currently a trusted, out-of-band database-administrator operation. An application-managed approval queue, audit trail, rate limiting, token revocation, full PostgreSQL-backed application workflow tests, and deployment hardening remain future work.
 
 ## Author
 
