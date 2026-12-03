@@ -1,6 +1,6 @@
 # Job Portal API
 
-[![Job Portal tests](https://github.com/kirubanandhan016/job-portal-api/actions/workflows/tests.yml/badge.svg)](https://github.com/kirubanandhan016/job-portal-api/actions/workflows/tests.yml)
+[![Job Portal tests](https://github.com/kirubanandhan016/job-portal-backend/actions/workflows/tests.yml/badge.svg)](https://github.com/kirubanandhan016/job-portal-backend/actions/workflows/tests.yml)
 
 Recruitment management backend built with Python, FastAPI, SQLAlchemy, and PostgreSQL.
 
@@ -68,8 +68,8 @@ The routers expose the API contract, dependencies enforce authentication and rol
 Clone the repository and create a virtual environment:
 
 ```bash
-git clone https://github.com/kirubanandhan016/job-portal-api.git
-cd job-portal-api
+git clone https://github.com/kirubanandhan016/job-portal-backend.git
+cd job-portal-backend
 python -m venv .venv
 ```
 
